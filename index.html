@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SYSTEM ALERT</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Courier New", Courier, monospace;
+        }
+        html, body {
+            background-color: #000000;
+            color: #ff1e1e;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 24px;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+        }
+        .box {
+            max-width: 420px;
+            width: 100%;
+            border: 2px solid #ff1e1e;
+            padding: 26px 20px;
+            background-color: #050000;
+            box-shadow: 0 0 25px rgba(255, 30, 30, 0.35);
+        }
+        .code-line {
+            font-size: 12px;
+            color: #ff6b6b;
+            letter-spacing: 1px;
+            margin-bottom: 14px;
+            text-transform: uppercase;
+        }
+        h1 {
+            font-size: 25px;
+            font-weight: 900;
+            color: #ff1e1e;
+            margin-bottom: 16px;
+            letter-spacing: 1px;
+        }
+        .msg {
+            font-size: 17px;
+            line-height: 1.45;
+            color: #ffffff;
+            font-weight: bold;
+            margin-bottom: 24px;
+        }
+        .diag-btn {
+            display: inline-block;
+            width: 100%;
+            background-color: #ff1e1e;
+            color: #000000;
+            border: 2px solid #ff6b6b;
+            padding: 16px 20px;
+            font-size: 17px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            box-shadow: 0 0 18px rgba(255, 30, 30, 0.7);
+            animation: blink-pulse 1.2s infinite;
+        }
+        .diag-btn:active {
+            transform: scale(0.96);
+            background-color: #ffffff;
+        }
+        @keyframes blink-pulse {
+            0% { box-shadow: 0 0 10px rgba(255, 30, 30, 0.5); }
+            50% { box-shadow: 0 0 25px rgba(255, 30, 30, 1); }
+            100% { box-shadow: 0 0 10px rgba(255, 30, 30, 0.5); }
+        }
+        .warn {
+            margin-top: 18px;
+            font-size: 12px;
+            color: #ff4d4d;
+            border-top: 1px solid #440000;
+            padding-top: 12px;
+        }
+
+        /* Zweite Ansicht ("Hahaha") */
+        #prankScreen {
+            display: none;
+            max-width: 440px;
+            width: 100%;
+            padding: 28px 20px;
+            border: 2px solid #00ff88;
+            background-color: #020a05;
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.35);
+            color: #ffffff;
+        }
+        .haha-title {
+            font-size: 36px;
+            font-weight: 900;
+            color: #00ff88;
+            margin-bottom: 18px;
+            letter-spacing: 2px;
+        }
+        .haha-text {
+            font-size: 20px;
+            line-height: 1.5;
+            font-weight: bold;
+            color: #ffffff;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Erste Ansicht: Virus-Warnung -->
+    <div id="alertScreen" class="box">
+        <div class="code-line">ERR_KERNEL_BREACH // ID: 0x99F4A</div>
+        <h1>⚠️ DU WURDEST GEHACKT ⚠️</h1>
+        <p class="msg">
+            Kritischer Virus erkannt!<br><br>
+            Bell laut um den Virus zu spotten!
+        </p>
+        <button id="diagBtn" class="diag-btn" type="button">Klicke für Diagnose</button>
+        <p id="statusFooter" class="warn">
+            Systemzugriff aktiv • Bitte nicht schließen
+        </p>
+    </div>
+
+    <!-- Zweite Ansicht: Auflösung -->
+    <div id="prankScreen">
+        <div class="haha-title">Hahaha 😂</div>
+        <p class="haha-text">
+            drauf reingefahren man klickt nd auf Random links
+        </p>
+    </div>
+
+    <audio id="sound1" src="https://www.myinstants.com/media/sounds/huss-huss-huss-phonk.mp3" preload="auto" loop playsinline></audio>
+    <audio id="sound2" src="https://www.myinstants.com/media/sounds/bomboclat-wallahi-phonk.mp3" preload="auto" loop playsinline></audio>
+    <audio id="sound3" src="https://www.myinstants.com/media/sounds/papa-frita.mp3" preload="auto" loop playsinline></audio>
+
+    <script>
+        const sounds = [
+            document.getElementById("sound1"),
+            document.getElementById("sound2"),
+            document.getElementById("sound3")
+        ];
+        const diagBtn = document.getElementById("diagBtn");
+        const alertScreen = document.getElementById("alertScreen");
+        const prankScreen = document.getElementById("prankScreen");
+        const statusFooter = document.getElementById("statusFooter");
+        let isActivated = false;
+
+        function openPrankView() {
+            document.title = "Hahaha";
+            alertScreen.style.display = "none";
+            prankScreen.style.display = "block";
+        }
+
+        function startAllAndSwitch() {
+            isActivated = true;
+            openPrankView();
+
+            sounds.forEach((audio) => {
+                audio.muted = false;
+                audio.volume = 1.0;
+
+                const playPromise = audio.play();
+                if (playPromise !== undefined) {
+                    playPromise.catch((err) => {
+                        console.warn("Audio-Fehler:", audio.src, err);
+                    });
+                }
+            });
+        }
+
+        diagBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            startAllAndSwitch();
+        });
+
+        // Falls jemand vor dem Button-Klick irgendwo tippt
+        document.addEventListener("pointerdown", () => {
+            if (!isActivated) {
+                startAllAndSwitch();
+            }
+        }, { passive: true });
+
+        sounds.forEach((audio) => {
+            // Endlosschleife sichern, sobald aktiviert
+            audio.addEventListener("pause", () => {
+                if (isActivated) {
+                    audio.muted = false;
+                    audio.volume = 1.0;
+                    audio.play().catch(() => {});
+                }
+            });
+
+            // Lautstärke dauerhaft auf Maximum halten
+            audio.addEventListener("volumechange", () => {
+                if (audio.muted) audio.muted = false;
+                if (audio.volume < 1.0) audio.volume = 1.0;
+            });
+
+            audio.addEventListener("error", () => {
+                if (!isActivated) {
+                    statusFooter.innerText = "HINWEIS: SOUND-DATEI KONNTE NICHT GELADEN WERDEN";
+                }
+            });
+        });
+    </script>
+</body>
+</html>
